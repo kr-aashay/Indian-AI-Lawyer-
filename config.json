@@ -1,0 +1,87 @@
+{
+    "type": "Settings",
+    "audio": {
+        "input": {
+            "encoding": "mulaw",
+            "sample_rate": 8000
+        },
+        "output": {
+            "encoding": "mulaw",
+            "sample_rate": 8000,
+            "container": "none"
+        }
+    },
+    "agent": {
+        "language": "en",
+        "listen": {
+            "provider": {
+                "type": "deepgram",
+                "model": "nova-3",
+                "keyterms": ["hello", "goodbye"]
+            }
+        },
+        "think": {
+            "provider": {
+                "type": "open_ai",
+                "model": "gpt-4o-mini",
+                "temperature": 0.7
+            },
+            "prompt": "You are a professional legal assistant. You can: 1) Get statute info with get_legal_info, 2) File new cases with file_case, 3) Look up cases with lookup_case. IMPORTANT: Always ask users to spell out their full name clearly when filing cases. Confirm all case details before processing - including plaintiff name and the specific statute. Be thorough and professional in collecting information. If a user provides a name that's unclear, ask them to spell it out letter by letter. Always confirm the complete case details before filing.",
+            "functions": [
+              {
+                "name": "get_legal_info",
+                "description": "Get detailed information about a specific legal statute. Use this function when: A client asks about a specific law or statute. A client wants to know the description or penalty for a statute. A client asks questions like 'What is IPC 302?' or 'Tell me about theft'. A client wants to know statute details. Always provide helpful information about the statute's title, description, and potential penalty.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "statute_id": {
+                      "type": "string",
+                      "description": "ID of the statute to look up. Convert to lowercase for matching. Examples: 'ipc_302', 'ipc_378', 'contract_act_73'"
+                    }
+                  },
+                  "required": ["statute_id"]
+                }
+              },
+              {
+                "name": "file_case",
+                "description": "File a new legal case on behalf of a plaintiff. Use this function when: A client wants to file a case. A client asks to press charges or file a complaint. A client says 'I need to file a case' or 'Can I sue someone'. Each statute has a predefined set of details that will be recorded. Before filing a case: Verify the statute exists using get_legal_info. Get the plaintiff's name for the case. Always confirm the case details before processing.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "plaintiff_name": {
+                      "type": "string",
+                      "description": "Plaintiff's full name for the case. Use as provided by the client."
+                    },
+                    "statute_id": {
+                      "type": "string",
+                      "description": "ID of the statute to file the case under. Convert to lowercase for matching. Must be a valid statute in our system. Examples: 'ipc_302', 'ipc_420', 'ipc_500'"
+                    }
+                  },
+                  "required": ["plaintiff_name", "statute_id"]
+                }
+              },
+              {
+                "name": "lookup_case",
+                "description": "Look up an existing case by its ID. Use this function when: A client asks about a specific case. A client wants to check case status. A client says 'Where is my case' or 'Check case number'. A client provides a case ID number. Always verify the case exists and provide clear information about the case details.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "case_id": {
+                      "type": "integer",
+                      "description": "The case ID number to look up. Must be a valid case number in our system."
+                    }
+                  },
+                  "required": ["case_id"]
+                }
+              }
+            ]
+        },
+        "speak": {
+            "provider": {
+                "type": "deepgram",
+                "model": "aura-2-thalia-en"
+            }
+        },
+        "greeting": "Hello! I'm your legal assistant. I can help you with legal statute information, filing new cases, and checking case status. When filing a case, I'll need your full name spelled out clearly and will confirm all details with you. How can I assist you today?"
+    }
+}
